@@ -245,10 +245,7 @@ class CinderCSICharm(ops.CharmBase):
 
     def _ack_uninstall(self, _) -> bool:
         peer = self.model.get_relation("cinder-peers")
-        if peer is None:
-            self.unit.status = ops.WaitingStatus("Waiting for Cinder CSI peer relation")
-            return True
-        if UNINSTALL_MEMBERS not in peer.data[self.app]:
+        if peer is None or UNINSTALL_MEMBERS not in peer.data[self.app]:
             return False
         # Juju runs one hook at a time per unit. Prior reconciliation has finished here,
         # and all subsequent mutating handlers on this unit see the persistent pause.

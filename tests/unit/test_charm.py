@@ -185,6 +185,13 @@ def test_waits_for_kube_control(mock_create_kubeconfig, harness, caplog, lk_clie
     caplog.clear()
 
 
+def test_install_proceeds_without_peer_relation(harness):
+    harness.begin()
+    assert harness.model.get_relation("cinder-peers") is None
+    assert harness.charm._ack_uninstall(None) is False
+    assert harness.charm.unit.status != WaitingStatus("Waiting for Cinder CSI peer relation")
+
+
 @pytest.fixture
 def ready_cinder(harness, mock_kubeconfig, mock_ca_cert):
     harness.set_leader(True)
